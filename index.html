@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Pegada de Carbono</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f6;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 min-h-screen flex items-center justify-center">
+
+    <div class="w-full max-w-4xl bg-white shadow-2xl rounded-xl p-6 md:p-10 border border-green-100">
+        <h1 class="text-3xl font-extrabold text-green-700 mb-2">Sua Pegada de Carbono</h1>
+        <p class="text-gray-600 mb-8">Estime seu impacto ambiental anual em CO₂ equivalente (kg).</p>
+
+        <div id="form-section" class="space-y-6">
+            <!-- Seção 1: Transporte -->
+            <div class="p-5 bg-green-50 rounded-lg border border-green-200">
+                <h2 class="text-xl font-semibold text-green-600 mb-4">1. Transporte (Carro)</h2>
+                <label for="kmMensais" class="block text-sm font-medium text-gray-700 mb-1">Km médios percorridos por mês:</label>
+                <input type="number" id="kmMensais" value="500" class="w-full p-2 border border-green-300 rounded-lg focus:ring-green-500 focus:border-green-500 transition duration-150" min="0">
+            </div>
+
+            <!-- Seção 2: Energia -->
+            <div class="p-5 bg-green-50 rounded-lg border border-green-200">
+                <h2 class="text-xl font-semibold text-green-600 mb-4">2. Energia Residencial</h2>
+                <label for="eletricidadeMensal" class="block text-sm font-medium text-gray-700 mb-1">Consumo mensal de eletricidade (kWh):</label>
+                <input type="number" id="eletricidadeMensal" value="150" class="w-full p-2 border border-green-300 rounded-lg focus:ring-green-500 focus:border-green-500 transition duration-150" min="0">
+            </div>
+
+            <!-- Seção 3: Alimentação -->
+            <div class="p-5 bg-green-50 rounded-lg border border-green-200">
+                <h2 class="text-xl font-semibold text-green-600 mb-4">3. Alimentação</h2>
+                <label for="carnePorSemana" class="block text-sm font-medium text-gray-700 mb-1">Porções de carne vermelha por semana:</label>
+                <input type="number" id="carnePorSemana" value="3" class="w-full p-2 border border-green-300 rounded-lg focus:ring-green-500 focus:border-green-500 transition duration-150" min="0">
+            </div>
+
+            <button onclick="calcularPegada()" class="w-full py-3 bg-green-600 text-white font-bold text-lg rounded-xl hover:bg-green-700 transition duration-300 shadow-md transform hover:scale-[1.01] active:scale-95">
+                Calcular Pegada
+            </button>
+        </div>
+
+        <!-- Seção de Resultado -->
+        <div id="result-section" class="mt-8 p-6 bg-green-100 rounded-xl border-4 border-green-400 hidden">
+            <h2 class="text-2xl font-bold text-green-800 mb-4">Resultado da Estimativa:</h2>
+            <p class="text-gray-700 text-base mb-4">Sua pegada de carbono anual estimada é de:</p>
+            <div class="flex items-end justify-center">
+                <span id="resultadoPegada" class="text-6xl font-extrabold text-green-900 leading-none">0</span>
+                <span class="ml-3 text-2xl text-green-800">kg de CO₂e</span>
+            </div>
+            <p id="recomendacao" class="mt-6 text-center text-lg font-medium text-green-700"></p>
+        </div>
+
+    </div>
+
+    <script>
+        // Fatores de Emissão (Valores simplificados e ilustrativos em kg CO2e por unidade)
+        const EMISSION_FACTORS = {
+            CARRO_KM_ANUAL: 0.21, // kg CO2e por km (média carro a combustão)
+            ELETRICIDADE_KWH_ANUAL: 0.1, // kg CO2e por kWh (fator Brasil simplificado)
+            CARNE_VERMELHA_ANUAL: 150, // kg CO2e por porção/semana * 52 semanas (estimativa alta)
+        };
+
+        function calcularPegada() {
+            const kmMensais = parseFloat(document.getElementById('kmMensais').value) || 0;
+            const eletricidadeMensal = parseFloat(document.getElementById('eletricidadeMensal').value) || 0;
+            const carnePorSemana = parseFloat(document.getElementById('carnePorSemana').value) || 0;
+
+            if (kmMensais < 0 || eletricidadeMensal < 0 || carnePorSemana < 0) {
+                document.getElementById('resultadoPegada').textContent = 'Erro';
+                document.getElementById('recomendacao').textContent = 'Por favor, insira valores positivos.';
+                document.getElementById('result-section').classList.remove('hidden');
+                return;
+            }
+
+            // Cálculo Anual
+            const kmAnual = kmMensais * 12;
+            const eletricidadeAnual = eletricidadeMensal * 12;
+            const carneAnual = carnePorSemana * 52;
+
+            // Cálculo da Pegada
+            const pegadaTransporte = kmAnual * EMISSION_FACTORS.CARRO_KM_ANUAL;
+            const pegadaEnergia = eletricidadeAnual * EMISSION_FACTORS.ELETRICIDADE_KWH_ANUAL;
+            const pegadaAlimentacao = carneAnual * EMISSION_FACTORS.CARNE_VERMELHA_ANUAL;
+
+            const pegadaTotal = pegadaTransporte + pegadaEnergia + pegadaAlimentacao;
+            const resultadoElement = document.getElementById('resultadoPegada');
+            const recomendacaoElement = document.getElementById('recomendacao');
+
+            // Exibir resultado
+            resultadoElement.textContent = Math.round(pegadaTotal).toLocaleString('pt-BR');
+            document.getElementById('result-section').classList.remove('hidden');
+
+            // Determinar recomendação (média global é cerca de 4000 kg/pessoa/ano)
+            let recomendacaoTexto = '';
+            if (pegadaTotal < 2500) {
+                recomendacaoTexto = 'Parabéns! Sua pegada está bem abaixo da média. Continue com suas escolhas sustentáveis!';
+            } else if (pegadaTotal < 4500) {
+                recomendacaoTexto = 'Sua pegada está próxima da média global. Considere reduzir o consumo de carne e o uso do carro.';
+            } else {
+                recomendacaoTexto = 'Sua pegada é significativamente alta. Priorize transporte público, energia renovável e reduza o consumo de carne vermelha.';
+            }
+
+            recomendacaoElement.textContent = recomendacaoTexto;
+        }
+    </script>
+</body>
+</html>
